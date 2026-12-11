@@ -1,0 +1,12 @@
+import { memo, useState } from 'react'
+import { Clock3, GripVertical, MoreHorizontal, Pencil, Trash2, MoveRight } from 'lucide-react'
+import { money } from '../utils/helpers'
+const colors = { Sightseeing: 'sage', Food: 'orange', Transit: 'blue', Hotel: 'violet', Activity: 'pink', Shopping: 'yellow' }
+function ActivityCard({ activity, index, dayId, getDayOptions, currency: currencyCode, onEdit, onDelete, onDrop, onMove }) {
+  const [menu, setMenu] = useState(false)
+  const currency = { EUR: '€', USD: '$', EGP: 'L.E.' }[currencyCode || 'EUR']
+  return <article className="activity-card" draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', JSON.stringify({ id: activity.id, dayId, index })); e.dataTransfer.effectAllowed = 'move' }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); e.stopPropagation(); onDrop(e, index) }}>
+    <button className="drag-handle" aria-label={`Drag ${activity.title}`} title="Drag to reorder or move"><GripVertical size={15} /></button><button className="activity-content" onClick={() => onEdit(activity)}><div className="activity-tags">{activity.tags.map((tag) => <span key={tag} className={`category-tag ${colors[tag] || 'sage'}`}>{tag}</span>)}</div><h3>{activity.title}</h3>{activity.notes && <p className="activity-notes">{activity.notes}</p>}<span className="activity-meta"><Clock3 size={13} />{activity.duration >= 60 ? `${Math.floor(activity.duration / 60)}h${activity.duration % 60 ? ` ${activity.duration % 60}m` : ''}` : `${activity.duration} min`}<i />{money(activity.cost, currency)}</span></button><div className="card-menu-wrap"><button className="more-button" aria-label={`More options for ${activity.title}`} onClick={() => setMenu(!menu)}><MoreHorizontal size={17} /></button>{menu && <div className="card-menu"><button onClick={() => { setMenu(false); onEdit(activity) }}><Pencil size={14} /> Edit details</button><label className="card-move"><MoveRight size={14}/><span>Move to</span><select aria-label={`Move ${activity.title} to a day`} value="" onChange={(e) => { if (e.target.value) { onMove(activity.id, e.target.value, 0); setMenu(false) } }}><option value="" disabled>Choose day…</option>{getDayOptions().filter((d) => !d.archived).map((day) => <option key={day.id} value={day.id}>{day.title}</option>)}</select></label><button onClick={() => { setMenu(false); onDelete(activity) }}><Trash2 size={14} /> Delete</button></div>}</div>
+  </article>
+}
+export default memo(ActivityCard)

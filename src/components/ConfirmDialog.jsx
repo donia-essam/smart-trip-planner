@@ -1,0 +1,6 @@
+import { useEffect, useRef } from 'react'
+export default function ConfirmDialog({ title, message, onCancel, onConfirm }) {
+  const ref = useRef(null)
+  useEffect(() => { ref.current?.querySelector('button')?.focus(); const key = (e) => { if (e.key === 'Escape') onCancel(); if (e.key === 'Tab') { const items = [...ref.current.querySelectorAll('button')]; if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); items.at(-1).focus() } else if (!e.shiftKey && document.activeElement === items.at(-1)) { e.preventDefault(); items[0].focus() } } }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key) }, [onCancel])
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}><section className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" tabIndex="-1" ref={ref}><span className="dialog-mark"><span>!</span></span><h2 id="confirm-title">{title}</h2><p>{message}</p><div className="dialog-actions"><button className="button quiet" onClick={onCancel}>Cancel</button><button className="button danger" onClick={onConfirm}>Delete activity</button></div></section></div>
+}
